@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(req: NextRequest) {
-  const webhookUrl = process.env.NEXT_PUBLIC_WEBHOOK_URL;
+  const webhookUrl = process.env.ZAPIER_WEBHOOK_URL;
 
   if (!webhookUrl) {
-    console.error("NEXT_PUBLIC_WEBHOOK_URL is not set");
+    console.error("ZAPIER_WEBHOOK_URL is not set");
     return NextResponse.json(
       { error: "Server configuration error" },
       { status: 500 }
