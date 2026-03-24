@@ -1,52 +1,90 @@
 "use client";
 
-import { useState, useRef, FormEvent } from "react";
+import { FormEvent, useState } from "react";
 
 const SERVICES = [
-  { icon: "🌿", name: "Lawn Mowing", desc: "Weekly and bi-weekly mowing to keep your yard looking sharp" },
-  { icon: "🪵", name: "Mulching", desc: "Fresh mulch installation for beds, trees, and walkways" },
-  { icon: "✂️", name: "Trimming & Edging", desc: "Clean edges and shaped hedges for a polished look" },
-  { icon: "🧱", name: "Hardscaping", desc: "Patios, retaining walls, walkways, and outdoor living spaces" },
-  { icon: "🎨", name: "Landscape Design", desc: "Custom landscape plans tailored to your property" },
-  { icon: "🍂", name: "Leaf Removal", desc: "Seasonal leaf cleanup and yard debris removal" },
-  { icon: "🏡", name: "Yard Maintenance", desc: "Full-service yard care to keep everything in top shape" },
-  { icon: "🌲", name: "Tree Removal", desc: "Safe tree removal and stump grinding services" },
+  {
+    title: "Air Conditioning Repair",
+    description:
+      "Fast diagnostics and repair for weak airflow, warm air, frozen coils, and system breakdowns across Coachella Valley.",
+  },
+  {
+    title: "AC Installation & Replacement",
+    description:
+      "High-efficiency cooling system upgrades sized for desert heat, with clear recommendations and financing options available.",
+  },
+  {
+    title: "Heating Repair & Installation",
+    description:
+      "Dependable furnace and heat pump service to keep your home or commercial property comfortable on cold desert nights.",
+  },
+  {
+    title: "Plumbing Repairs",
+    description:
+      "Leak repairs, fixture replacements, shutoff valve issues, and day-to-day plumbing problems resolved cleanly and quickly.",
+  },
+  {
+    title: "Water Heater Service",
+    description:
+      "Tank and tankless water heater repair, maintenance, and replacement when hot water turns unreliable.",
+  },
+  {
+    title: "Drain Cleaning",
+    description:
+      "Targeted drain clearing for slow sinks, backed-up lines, and recurring clogs without unnecessary upsells.",
+  },
+  {
+    title: "Ductwork & Airflow",
+    description:
+      "Duct inspections, sealing, and airflow improvements that help your HVAC system run more efficiently.",
+  },
+  {
+    title: "Emergency Service",
+    description:
+      "24/7 HVAC and plumbing response for urgent breakdowns, water issues, and comfort emergencies.",
+  },
 ];
 
-const DEMO_LEADS = [
-  { service: "Lawn Mowing", address: "142 Moss Creek Dr, Concord, NC 28027", name: "Brian Hartley", email: "brian.hartley@email.com", phone: "509-308-3381" },
-  { service: "Mulching", address: "3809 Poplar Tent Rd, Concord, NC 28027", name: "Sarah Jenkins", email: "s.jenkins22@email.com", phone: "509-308-3381" },
-  { service: "Trimming & Edging", address: "601 Union Cemetery Rd, Concord, NC 28025", name: "Marcus Reeves", email: "marcus.reeves@email.com", phone: "509-308-3381" },
-  { service: "Hardscaping", address: "2255 Odell School Rd, Concord, NC 28027", name: "Jennifer Walsh", email: "jen.walsh@email.com", phone: "509-308-3381" },
-  { service: "Landscape Design", address: "490 Pitts School Rd NW, Concord, NC 28027", name: "David Chen", email: "d.chen@email.com", phone: "509-308-3381" },
-  { service: "Leaf Removal", address: "1028 Cabarrus Ave W, Concord, NC 28025", name: "Amanda Foster", email: "a.foster@email.com", phone: "509-308-3381" },
-  { service: "Yard Maintenance", address: "775 Warren C Coleman Blvd, Concord, NC 28025", name: "Robert Nguyen", email: "rob.nguyen@email.com", phone: "509-308-3381" },
-  { service: "Tree Removal", address: "3345 Harris Rd, Concord, NC 28025", name: "Lisa Montgomery", email: "lisa.m@email.com", phone: "509-308-3381" },
-  { service: "Lawn Mowing", address: "55 Spring St SW, Concord, NC 28025", name: "Kevin Brooks", email: "kevin.b@email.com", phone: "509-308-3381" },
-  { service: "Mulching", address: "1800 Roberta Church Rd, Concord, NC 28025", name: "Tanya Ruiz", email: "tanya.ruiz@email.com", phone: "509-308-3381" },
-  { service: "Hardscaping", address: "920 Winecoff School Rd, Concord, NC 28027", name: "Chris Patterson", email: "c.patterson@email.com", phone: "509-308-3381" },
-  { service: "Landscape Design", address: "4102 Davidson Hwy, Concord, NC 28027", name: "Megan Torres", email: "megan.t@email.com", phone: "509-308-3381" },
+const HIGHLIGHTS = [
+  "Reliable Heating, AC & Plumbing Contractor in Coachella Valley",
+  "20+ years combined HVAC experience",
+  "24/7 emergency HVAC and plumbing service",
+  "Maintenance plans starting at $149/mo",
 ];
 
 export default function Home() {
-  const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
-  const formRef = useRef<HTMLFormElement>(null);
-  const lastDemoIdx = useRef(-1);
+  const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">(
+    "idle",
+  );
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
     setStatus("sending");
 
-    const form = e.currentTarget;
-    const data = Object.fromEntries(new FormData(form));
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const payload = {
+      name: formData.get("name"),
+      email: formData.get("email"),
+      phoneCountry: formData.get("phoneCountry"),
+      phone: formData.get("phone"),
+      location: formData.get("location"),
+      serviceType: formData.get("serviceType"),
+      helpNeeded: formData.get("helpNeeded"),
+      smsConsent: formData.get("smsConsent") === "on",
+    };
 
     try {
-      const res = await fetch("/api/contact", {
+      const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify(payload),
       });
-      if (!res.ok) throw new Error("Failed");
+
+      if (!response.ok) {
+        throw new Error("Submission failed");
+      }
+
       setStatus("success");
       form.reset();
     } catch {
@@ -54,143 +92,237 @@ export default function Home() {
     }
   }
 
-  function fillDemo() {
-    if (!formRef.current) return;
-    let idx = Math.floor(Math.random() * DEMO_LEADS.length);
-    while (idx === lastDemoIdx.current && DEMO_LEADS.length > 1) {
-      idx = Math.floor(Math.random() * DEMO_LEADS.length);
-    }
-    lastDemoIdx.current = idx;
-    const lead = DEMO_LEADS[idx];
-    const form = formRef.current;
-    (form.elements.namedItem("service") as HTMLSelectElement).value = lead.service;
-    (form.elements.namedItem("address") as HTMLInputElement).value = lead.address;
-    (form.elements.namedItem("name") as HTMLInputElement).value = lead.name;
-    (form.elements.namedItem("email") as HTMLInputElement).value = lead.email;
-    (form.elements.namedItem("phone") as HTMLInputElement).value = lead.phone;
-    setStatus("idle");
-  }
-
   return (
     <>
-      {/* Header */}
-      <header className="header">
-        <div className="header-inner">
-          <div className="logo">
-            The Groundsmen
-            <span>Landscaping &bull; Concord, NC</span>
-          </div>
-          <ul className="nav-links">
-            <li><a href="#services">Services</a></li>
-            <li><a href="#about">About</a></li>
-            <li><a href="#hero">Get a Quote</a></li>
-          </ul>
+      <header className="site-header">
+        <div className="container header-inner">
+          <a className="brand" href="#hero">
+            <span className="brand-mark">Anthem</span>
+            <span className="brand-copy">
+              Anthem Air Conditioning &amp; Plumbing
+            </span>
+          </a>
+          <nav className="site-nav" aria-label="Primary">
+            <a href="#services">Services</a>
+            <a href="#about">About</a>
+            <a href="#contact">Estimate</a>
+          </nav>
+          <a className="header-phone" href="tel:7608952621">
+            (760) 895-2621
+          </a>
         </div>
       </header>
 
-      {/* Hero with Form */}
-      <section className="hero" id="hero">
-        <div className="hero-form-card">
-          <button type="button" className="demo-btn" onClick={fillDemo} title="Fill with demo data">
-            🎲 Demo
-          </button>
+      <main>
+        <section className="hero" id="hero">
+          <div className="hero-shell container">
+            <div className="hero-copy">
+              <p className="eyebrow">Coachella Valley HVAC &amp; Plumbing</p>
+              <h1>Cooling relief, reliable heat, and plumbing help when you need it.</h1>
+              <p className="hero-text">
+                Anthem Air Conditioning &amp; Plumbing serves Palm Desert,
+                Coachella, and nearby neighborhoods with fast repairs,
+                replacements, maintenance, and emergency response for homes and
+                businesses.
+              </p>
 
-          {status === "success" ? (
-            <div className="form-success">
-              Thank you! We&apos;ve received your request and will be in touch soon.
-            </div>
-          ) : (
-            <>
-              <h1 className="form-heading">
-                Get a FREE<br />
-                <strong>Landscaping/Lawn Care Estimate Today!</strong>
-              </h1>
-
-              <form className="contact-form" onSubmit={handleSubmit} ref={formRef}>
-                <select id="service" name="service" required>
-                  <option value="">Choose Service*</option>
-                  {SERVICES.map((s) => (
-                    <option key={s.name} value={s.name}>{s.name}</option>
-                  ))}
-                </select>
-
-                <input type="text" id="address" name="address" placeholder="Enter Full Address*" required />
-                <input type="text" id="name" name="name" placeholder="Name*" required />
-                <input type="email" id="email" name="email" placeholder="Email*" required />
-                <input type="tel" id="phone" name="phone" placeholder="Phone Number*" required />
-
-                {status === "error" && (
-                  <div className="form-error">
-                    Something went wrong. Please try again or call us directly.
+              <div className="hero-points">
+                {HIGHLIGHTS.map((item) => (
+                  <div key={item} className="hero-point">
+                    <span className="hero-point-icon">+</span>
+                    <span>{item}</span>
                   </div>
-                )}
-
-                <button type="submit" className="submit-btn" disabled={status === "sending"}>
-                  {status === "sending" ? "Sending..." : "Schedule FREE Estimate"}
-                </button>
-              </form>
-
-              <div className="trust-badges">
-                <div className="trust-badge">
-                  <span className="trust-logo">TG</span>
-                  <span className="trust-label">The Groundsmen</span>
-                </div>
-                <div className="trust-badge">
-                  <span className="trust-bbb">BBB</span>
-                  <span className="trust-label">ACCREDITED BUSINESS<br /><strong>BBB RATING: A-</strong></span>
-                </div>
-                <div className="trust-badge">
-                  <span className="trust-google">G</span>
-                  <span className="trust-label">★★★★★<br /><strong>5.0 RATING</strong></span>
-                </div>
+                ))}
               </div>
 
-              <p className="sms-notice">
-                By contacting us, you agree to receive SMS messages.
-              </p>
-            </>
-          )}
-        </div>
-      </section>
-
-      {/* Services */}
-      <section className="services" id="services">
-        <h2 className="section-title">Our Services</h2>
-        <p className="section-subtitle">
-          Everything your property needs to look its best
-        </p>
-        <div className="services-grid">
-          {SERVICES.map((s) => (
-            <div key={s.name} className="service-card">
-              <div className="service-icon">{s.icon}</div>
-              <h3>{s.name}</h3>
-              <p>{s.desc}</p>
+              <div className="hero-actions">
+                <a className="primary-link" href="tel:7608952621">
+                  Call for Service
+                </a>
+                <a className="secondary-link" href="#services">
+                  View Services
+                </a>
+              </div>
             </div>
-          ))}
-        </div>
-      </section>
 
-      {/* About */}
-      <section className="about" id="about">
-        <div className="about-inner">
-          <h2 className="section-title">About The Groundsmen</h2>
-          <p>
-            We&apos;re a local landscaping crew based in Concord, North Carolina,
-            dedicated to making your outdoor space something you&apos;re proud of.
-            Whether it&apos;s a simple mow or a full hardscape build, we bring the
-            same level of care and attention to every job. Our team knows the
-            Cabarrus County climate and soil — we&apos;ll keep your yard thriving
-            year-round.
-          </p>
-        </div>
-      </section>
+            <div className="contact-card" id="contact">
+              {status === "success" ? (
+                <div className="form-success">
+                  Your estimate request has been sent. Anthem will follow up soon.
+                </div>
+              ) : (
+                <>
+                  <p className="card-kicker">Get a Free Estimate</p>
+                  <h2>Tell us what's going on and we'll reach out quickly.</h2>
+                  <p className="card-text">
+                    Residential and commercial HVAC and plumbing service across
+                    Coachella Valley.
+                  </p>
 
-      {/* Footer */}
-      <footer className="footer">
-        <p>
-          &copy; {new Date().getFullYear()} The Groundsmen Landscaping &bull;
-          Concord, NC
-        </p>
+                  <form className="contact-form" onSubmit={handleSubmit}>
+                    <input
+                      type="text"
+                      id="name"
+                      name="name"
+                      placeholder="Your Name"
+                      required
+                    />
+                    <input
+                      type="email"
+                      id="email"
+                      name="email"
+                      placeholder="Your Email Address"
+                      required
+                    />
+
+                    <div className="phone-row">
+                      <label className="phone-code" htmlFor="phoneCountry">
+                        <span aria-hidden="true">🇺🇸</span>
+                        <select id="phoneCountry" name="phoneCountry" defaultValue="+1">
+                          <option value="+1">+1</option>
+                        </select>
+                      </label>
+                      <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        placeholder="Your Phone Number"
+                        required
+                      />
+                    </div>
+
+                    <input
+                      type="text"
+                      id="location"
+                      name="location"
+                      placeholder="Your Location"
+                      required
+                    />
+
+                    <select id="serviceType" name="serviceType" defaultValue="" required>
+                      <option value="" disabled>
+                        Service Type
+                      </option>
+                      <option value="Residential">Residential</option>
+                      <option value="Commercial">Commercial</option>
+                    </select>
+
+                    <textarea
+                      id="helpNeeded"
+                      name="helpNeeded"
+                      placeholder="Describe The Help You Need"
+                      rows={5}
+                      required
+                    />
+
+                    <label className="consent-row" htmlFor="smsConsent">
+                      <input type="checkbox" id="smsConsent" name="smsConsent" required />
+                      <span>
+                        I agree to receive messages from Anthem, including
+                        appointment reminders, informational updates, and
+                        marketing communications. Message frequency may vary.
+                        Message and data rates may apply. For help, text HELP or
+                        contact us at (760) 895-2621. To opt out, text STOP to
+                        unsubscribe from further messages.
+                      </span>
+                    </label>
+
+                    {status === "error" ? (
+                      <div className="form-error">
+                        Submission failed. Please try again or call (760) 895-2621.
+                      </div>
+                    ) : null}
+
+                    <button type="submit" className="submit-button" disabled={status === "sending"}>
+                      {status === "sending" ? "Sending..." : "GET A FREE ESTIMATE"}
+                    </button>
+                  </form>
+                </>
+              )}
+            </div>
+          </div>
+        </section>
+
+        <section className="services-section" id="services">
+          <div className="container">
+            <p className="section-kicker">Core Services</p>
+            <h2 className="section-title">
+              Built for desert heat, older plumbing systems, and urgent service calls.
+            </h2>
+            <p className="section-text">
+              Anthem handles cooling, heating, and plumbing work with one local
+              team, whether you need a same-day repair, a full system
+              replacement, or recurring maintenance support.
+            </p>
+
+            <div className="services-grid">
+              {SERVICES.map((service) => (
+                <article className="service-card" key={service.title}>
+                  <p className="service-number">{service.title.split(" ")[0]}</p>
+                  <h3>{service.title}</h3>
+                  <p>{service.description}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="about-section" id="about">
+          <div className="container about-grid">
+            <div>
+              <p className="section-kicker">About Anthem</p>
+              <h2 className="section-title left">
+                Local service for Palm Desert, Coachella, and the surrounding valley.
+              </h2>
+              <p className="section-text left">
+                Anthem Air Conditioning &amp; Plumbing brings 20+ years of
+                combined HVAC experience to residential and commercial projects
+                throughout Coachella Valley. The focus is straightforward:
+                respond quickly, explain the issue clearly, and deliver work that
+                restores comfort without wasting time.
+              </p>
+              <p className="section-text left">
+                From emergency cooling failures and water heater problems to
+                maintenance plans at $149 per month, Anthem is structured to keep
+                properties running year-round.
+              </p>
+            </div>
+
+            <div className="about-panel">
+              <div className="stat-block">
+                <strong>24/7</strong>
+                <span>Emergency HVAC &amp; plumbing response</span>
+              </div>
+              <div className="stat-block">
+                <strong>20+</strong>
+                <span>Years of combined HVAC experience</span>
+              </div>
+              <div className="stat-block">
+                <strong>$149/mo</strong>
+                <span>Maintenance plan pricing</span>
+              </div>
+              <div className="stat-block">
+                <strong>Financing</strong>
+                <span>Options available for larger repairs and installs</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="site-footer">
+        <div className="container footer-inner">
+          <div>
+            <p className="footer-title">Anthem Air Conditioning &amp; Plumbing</p>
+            <p>Reliable Heating, AC &amp; Plumbing Contractor in Coachella Valley</p>
+          </div>
+          <div className="footer-links">
+            <a href="tel:7608952621">(760) 895-2621</a>
+            <a href="https://anthemcv.com/" target="_blank" rel="noreferrer">
+              anthemcv.com
+            </a>
+          </div>
+        </div>
       </footer>
     </>
   );

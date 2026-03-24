@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "The Groundsmen Landscaping | Concord, NC",
+  title: "Anthem Air Conditioning & Plumbing | Coachella Valley, CA",
   description:
-    "Professional landscaping services in Concord, NC. Mowing, mulching, hardscaping, landscape design, tree removal, and more. Free quotes available.",
+    "Reliable heating, AC, and plumbing contractor in Coachella Valley. Anthem provides AC repair and installation, plumbing service, drain cleaning, water heater work, and 24/7 emergency response.",
 };
 
 export default function RootLayout({
@@ -16,7 +16,7 @@ export default function RootLayout({
     <html lang="en">
       <head>
         <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
           rel="stylesheet"
         />
       </head>

@@ -1,5 +1,5 @@
 {
-  "name": "groundsman-site",
+  "name": "anthem-site",
   "version": "1.0.0",
   "scripts": {
     "dev": "next dev",
