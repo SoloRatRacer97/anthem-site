@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
 
 const SERVICES = [
   {
@@ -52,10 +52,144 @@ const HIGHLIGHTS = [
   "Maintenance plans starting at $149/mo",
 ];
 
+const DEMO_LEADS = [
+  {
+    name: "Martha Delgado",
+    email: "martha.delgado.demo@gmail.com",
+    location: "73415 Foxtail Lane, Palm Desert, CA 92260",
+    helpNeeded:
+      "Upstairs AC is blowing warm air by late afternoon and the thermostat cannot keep the house below 82 degrees.",
+  },
+  {
+    name: "Daniel Whitaker",
+    email: "daniel.whitaker.demo@outlook.com",
+    location: "81842 Avenida Neblina, Indio, CA 92201",
+    helpNeeded:
+      "Kitchen sink line keeps backing up and there is a sewer smell under the cabinet after running the dishwasher.",
+  },
+  {
+    name: "Tanya Brooks",
+    email: "tanya.brooks.demo@yahoo.com",
+    location: "77555 Calle Monterey, La Quinta, CA 92253",
+    helpNeeded:
+      "Need an estimate to replace an aging rooftop package unit before summer occupancy ramps up.",
+  },
+  {
+    name: "Oscar Ramirez",
+    email: "oscar.ramirez.demo@gmail.com",
+    location: "51465 Calle Jacumba, Coachella, CA 92236",
+    helpNeeded:
+      "Water heater is leaking from the bottom pan and hot water runs out after one shower.",
+  },
+  {
+    name: "Leah Kaplan",
+    email: "leah.kaplan.demo@icloud.com",
+    location: "44290 San Pablo Avenue, Palm Desert, CA 92260",
+    helpNeeded:
+      "Front office AC cycles every few minutes and several rooms are getting almost no airflow.",
+  },
+  {
+    name: "Ruben Castillo",
+    email: "ruben.castillo.demo@gmail.com",
+    location: "82370 Odlum Drive, Indio, CA 92201",
+    helpNeeded:
+      "Looking for a commercial maintenance quote for two split systems and a tankless water heater.",
+  },
+  {
+    name: "Heather Sloan",
+    email: "heather.sloan.demo@me.com",
+    location: "45785 Pima Road, Indian Wells, CA 92210",
+    helpNeeded:
+      "Master bathroom shower valve is dripping constantly and water pressure drops when laundry is running.",
+  },
+  {
+    name: "Marcus Chen",
+    email: "marcus.chen.demo@outlook.com",
+    location: "80155 Vista Bonita Trail, La Quinta, CA 92253",
+    helpNeeded:
+      "Need help diagnosing uneven cooling in a two-story home and want options for duct sealing or zoning.",
+  },
+  {
+    name: "Anais Gutierrez",
+    email: "anais.gutierrez.demo@gmail.com",
+    location: "48920 Grapefruit Boulevard, Coachella, CA 92236",
+    helpNeeded:
+      "Restaurant prep sink backed up during service and we need same-day plumbing support before dinner shift.",
+  },
+  {
+    name: "Peter Larkin",
+    email: "peter.larkin.demo@yahoo.com",
+    location: "74265 Hovley Lane East, Palm Desert, CA 92260",
+    helpNeeded:
+      "Condenser fan stopped spinning and the system shut down during the hottest part of the day.",
+  },
+  {
+    name: "Jasmine Figueroa",
+    email: "jasmine.figueroa.demo@icloud.com",
+    location: "83561 Avenue 52, Indio, CA 92201",
+    helpNeeded:
+      "Need a quote for replacing corroded supply lines and adding a new utility sink in the garage.",
+  },
+  {
+    name: "Neil Atwood",
+    email: "neil.atwood.demo@gmail.com",
+    location: "78665 Highway 111, La Quinta, CA 92253",
+    helpNeeded:
+      "Tenant reported weak cooling in a small retail suite and we need a commercial service call this week.",
+  },
+];
+
 export default function Home() {
+  const formRef = useRef<HTMLFormElement | null>(null);
+  const lastDemoIndexRef = useRef<number | null>(null);
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">(
     "idle",
   );
+
+  function fillDemoLead() {
+    const form = formRef.current;
+
+    if (!form) {
+      return;
+    }
+
+    const availableIndexes = DEMO_LEADS
+      .map((_, index) => index)
+      .filter((index) => index !== lastDemoIndexRef.current);
+    const nextIndex =
+      availableIndexes[Math.floor(Math.random() * availableIndexes.length)] ?? 0;
+    const lead = DEMO_LEADS[nextIndex];
+
+    lastDemoIndexRef.current = nextIndex;
+    setStatus("idle");
+
+    const serviceType = Math.random() < 0.5 ? "Residential" : "Commercial";
+
+    (
+      form.elements.namedItem("name") as HTMLInputElement | null
+    )!.value = lead.name;
+    (
+      form.elements.namedItem("email") as HTMLInputElement | null
+    )!.value = lead.email;
+    (
+      form.elements.namedItem("phoneCountry") as HTMLSelectElement | null
+    )!.value = "+1";
+    (
+      form.elements.namedItem("phone") as HTMLInputElement | null
+    )!.value = "509-308-3381";
+    (
+      form.elements.namedItem("location") as HTMLInputElement | null
+    )!.value = lead.location;
+    (
+      form.elements.namedItem("serviceType") as HTMLSelectElement | null
+    )!.value = serviceType;
+    (
+      form.elements.namedItem("helpNeeded") as HTMLTextAreaElement | null
+    )!.value = lead.helpNeeded;
+    (
+      form.elements.namedItem("smsConsent") as HTMLInputElement | null
+    )!.checked = true;
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -97,10 +231,11 @@ export default function Home() {
       <header className="site-header">
         <div className="container header-inner">
           <a className="brand" href="#hero">
-            <span className="brand-mark">Anthem</span>
-            <span className="brand-copy">
-              Anthem Air Conditioning &amp; Plumbing
-            </span>
+            <img
+              className="brand-logo"
+              src="https://anthemcv.com/wp-content/uploads/2025/05/logo.png"
+              alt="Anthem Air Conditioning & Plumbing"
+            />
           </a>
           <nav className="site-nav" aria-label="Primary">
             <a href="#services">Services</a>
@@ -152,6 +287,10 @@ export default function Home() {
                 </div>
               ) : (
                 <>
+                  <button type="button" className="demo-button" onClick={fillDemoLead}>
+                    <span aria-hidden="true">🎲</span>
+                    Demo
+                  </button>
                   <p className="card-kicker">Get a Free Estimate</p>
                   <h2>Tell us what's going on and we'll reach out quickly.</h2>
                   <p className="card-text">
@@ -159,7 +298,7 @@ export default function Home() {
                     Coachella Valley.
                   </p>
 
-                  <form className="contact-form" onSubmit={handleSubmit}>
+                  <form ref={formRef} className="contact-form" onSubmit={handleSubmit}>
                     <input
                       type="text"
                       id="name"

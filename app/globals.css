@@ -73,23 +73,14 @@ textarea {
 
 .brand {
   display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
+  align-items: center;
   color: var(--white);
 }
 
-.brand-mark {
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.26em;
-  text-transform: uppercase;
-  color: var(--sky-300);
-}
-
-.brand-copy {
-  font-size: 1.02rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+.brand-logo {
+  display: block;
+  width: auto;
+  height: 48px;
 }
 
 .site-nav {
@@ -260,12 +251,42 @@ textarea {
 }
 
 .contact-card {
+  position: relative;
   background: linear-gradient(180deg, rgba(9, 28, 57, 0.98), rgba(12, 34, 71, 0.96));
   color: var(--white);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 28px;
   box-shadow: var(--shadow);
-  padding: 1.7rem;
+  padding: 3.4rem 1.7rem 1.7rem;
+}
+
+.demo-button {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  min-height: 2rem;
+  padding: 0 0.75rem;
+  border: 1px solid rgba(142, 192, 255, 0.26);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--white);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.demo-button:hover {
+  transform: translateY(-1px);
+  background: rgba(142, 192, 255, 0.16);
+  border-color: rgba(142, 192, 255, 0.4);
 }
 
 .contact-card h2 {
@@ -534,8 +555,12 @@ textarea {
     max-width: none;
   }
 
+  .brand-logo {
+    height: 42px;
+  }
+
   .contact-card {
-    padding: 1.3rem;
+    padding: 3.9rem 1.3rem 1.3rem;
   }
 }
 
